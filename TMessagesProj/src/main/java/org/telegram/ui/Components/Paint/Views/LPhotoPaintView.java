@@ -1849,7 +1849,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
     }
 
     private void detectFaces() {
-        if (EditorBuild.plainPaint()) {
+        if (org.telegram.messenger.EditorBuild.plainPaint()) {
             return;
         }
         queue.postRunnable(() -> {
