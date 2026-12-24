@@ -247,6 +247,11 @@ public class ApplicationLoader extends Application {
         applicationInited = true;
         NativeLoader.initNativeLibs(ApplicationLoader.applicationContext);
 
+        if (EditorBuild.ENABLED) {
+            postInitEditor();
+            return;
+        }
+
         try {
             LocaleController.getInstance(); //TODO improve
         } catch (Exception e) {
@@ -344,6 +349,28 @@ public class ApplicationLoader extends Application {
         }), 3000);
     }
 
+    /** What the editor needs of {@link #postInitApplication()}: settings and the logged-out account 0, nothing that connects. */
+    private static void postInitEditor() {
+        try {
+            LocaleController.getInstance();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        try {
+            PowerManager pm = (PowerManager) ApplicationLoader.applicationContext.getSystemService(Context.POWER_SERVICE);
+            isScreenOn = pm.isScreenOn();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        SharedConfig.loadConfig();
+        NekoConfig.init();
+        NaConfig.init();
+        ExteraConfig.init();
+        SharedPrefsHelper.init(applicationContext);
+        UserConfig.getInstance(0).loadConfig();
+        MediaController.getInstance();
+    }
+
     public ApplicationLoader() {
         super();
     }
@@ -409,7 +436,7 @@ public class ApplicationLoader extends Application {
             public void onActivityStarted(Activity activity) {
                 boolean wasInBackground = isBackground();
                 super.onActivityStarted(activity);
-                if (wasInBackground) {
+                if (wasInBackground && !EditorBuild.ENABLED) {
                     ensureCurrentNetworkGet(true);
                     SimBindController.onAppForeground();
                 }
@@ -419,7 +446,7 @@ public class ApplicationLoader extends Application {
             public void onActivityStopped(Activity activity) {
                 final boolean wasInBackground = isBackground();
                 super.onActivityStopped(activity);
-                if (!wasInBackground && isBackground()) {
+                if (!wasInBackground && isBackground() && !EditorBuild.ENABLED) {
                     SimBindController.onAppBackground();
                 }
             }
@@ -433,6 +460,10 @@ public class ApplicationLoader extends Application {
         }
 
         applicationHandler = new Handler(applicationContext.getMainLooper());
+
+        if (EditorBuild.ENABLED) {
+            return;
+        }
 
         ExteraConfig.loadConfig();
         PluginsController.prepareNativeRuntimeEarly();

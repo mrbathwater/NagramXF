@@ -294,6 +294,10 @@ public class ConnectionsManager extends BaseController {
         if (getUserConfig().getCurrentUser() != null) {
             userPremium = getUserConfig().getCurrentUser().premium;
         }
+        if (org.telegram.messenger.EditorBuild.ENABLED) {
+            // The editor never connects: the native network thread is left without its configuration.
+            return;
+        }
         init(SharedConfig.buildVersion(), TLRPC.LAYER, NekoXConfig.currentAppId(), deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, FileLog.getNetworkLogPath(), pushString, fingerprint, timezoneOffset, getUserConfig().getClientUserId(), userPremium, enablePushConnection);
     }
 
@@ -442,6 +446,9 @@ public class ConnectionsManager extends BaseController {
     }
 
     private void sendRequestInternal(TLObject object, RequestDelegate onCompleteOrig, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
+        if (org.telegram.messenger.EditorBuild.ENABLED) {
+            return;
+        }
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("send request " + object + " with token = " + requestToken);
         }
@@ -702,6 +709,9 @@ FileLog.e(finalRequestObject + " got error " + error.code + " " + error.text);
     }
 
     public void applyDatacenterAddress(int datacenterId, String ipAddress, int port) {
+        if (org.telegram.messenger.EditorBuild.ENABLED) {
+            return;
+        }
         native_applyDatacenterAddress(currentAccount, datacenterId, ipAddress, port);
     }
 
@@ -717,6 +727,9 @@ FileLog.e(finalRequestObject + " got error " + error.code + " " + error.text);
     }
 
     public void checkConnection() {
+        if (org.telegram.messenger.EditorBuild.ENABLED) {
+            return;
+        }
         byte selectedStrategy = getIpStrategy();
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("selected ip strategy " + selectedStrategy);
@@ -815,6 +828,9 @@ FileLog.e(finalRequestObject + " got error " + error.code + " " + error.text);
     }
 
     public void switchBackend(boolean restart) {
+        if (org.telegram.messenger.EditorBuild.ENABLED) {
+            return;
+        }
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         LocaleController.clearLanguageSuggestionHistory(preferences.edit()).commit();
         native_switchBackend(currentAccount, restart);
@@ -825,10 +841,16 @@ FileLog.e(finalRequestObject + " got error " + error.code + " " + error.text);
     }
 
     public void resumeNetworkMaybe() {
+        if (org.telegram.messenger.EditorBuild.ENABLED) {
+            return;
+        }
         native_resumeNetwork(currentAccount, true);
     }
 
     public void updateDcSettings() {
+        if (org.telegram.messenger.EditorBuild.ENABLED) {
+            return;
+        }
         native_updateDcSettings(currentAccount);
     }
 
@@ -857,6 +879,9 @@ FileLog.e(finalRequestObject + " got error " + error.code + " " + error.text);
     }
 
     public void setAppPaused(final boolean value, final boolean byScreenState) {
+        if (org.telegram.messenger.EditorBuild.ENABLED) {
+            return;
+        }
         if (!byScreenState) {
             appPaused = value;
             if (BuildVars.LOGS_ENABLED) {
