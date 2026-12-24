@@ -55,3 +55,15 @@ if (rootLocalProperties.exists()) {
 }
 
 includeMedia3.execute(media3Dir)
+
+// Glurp Edits (the standalone editor app) lives in its own repository, checked out next to this one.
+def glurpEditsDir = file('../glurp-edits/app')
+if (glurpEditsDir.isDirectory()) {
+    include ':GlurpEdits'
+    project(':GlurpEdits').projectDir = glurpEditsDir
+    // Tesseract (text recognition), built from source: a submodule of the editor's repository.
+    include ':tesseract4android'
+    project(':tesseract4android').projectDir = file('../glurp-edits/third_party/Tesseract4Android/tesseract4android')
+    // Its build script reads the version to publish under from its own root project.
+    gradle.rootProject { ext.tesseract4AndroidVersion = '4.9.0' }
+}

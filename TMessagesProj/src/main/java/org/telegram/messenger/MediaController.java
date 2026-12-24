@@ -1581,7 +1581,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     }
                 };
                 TelephonyManager mgr = (TelephonyManager) ApplicationLoader.applicationContext.getSystemService(Context.TELEPHONY_SERVICE);
-                if (mgr != null) {
+                if (mgr != null && !EditorBuild.ENABLED) {
                     mgr.listen(phoneStateListener, PhoneStateListener.LISTEN_CALL_STATE);
                 }
             } catch (Exception e) {

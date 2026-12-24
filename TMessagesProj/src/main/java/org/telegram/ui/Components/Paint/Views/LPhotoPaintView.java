@@ -231,7 +231,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
         setDelegate(this);
 
         this.currentAccount = currentAccount;
-        captions = CaptionsController.create(currentAccount, getCaptionsVideoFile(), captionsHost);
+        captions = org.telegram.messenger.EditorBuild.ENABLED ? null : CaptionsController.create(currentAccount, getCaptionsVideoFile(), captionsHost);
         if (captions != null) {
             captions.setOnAvailable(() -> {
                 if (stickersSheet != null) {
@@ -1386,6 +1386,10 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
         stickerTab.setAlpha(0.6f);
         stickerTab.setSingleLine();
         tabsLayout.addView(stickerTab, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f));
+        if (org.telegram.messenger.EditorBuild.plainPaint()) {
+            // Still a child: the tabs are addressed by their index.
+            stickerTab.setVisibility(GONE);
+        }
 
         textTab = new TextView(context);
         textTab.setText(LocaleController.getString(R.string.PhotoEditorText).toUpperCase());
@@ -1498,6 +1502,9 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
     }
 
     private void openStickersView() {
+        if (org.telegram.messenger.EditorBuild.plainPaint()) {
+            return;
+        }
         final int wasSelectedIndex = tabsSelectedIndex;
         switchTab(1);
         postDelayed(() -> {
@@ -1842,6 +1849,9 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
     }
 
     private void detectFaces() {
+        if (org.telegram.messenger.EditorBuild.plainPaint()) {
+            return;
+        }
         queue.postRunnable(() -> {
             FaceDetector faceDetector = null;
             try {
@@ -2745,6 +2755,12 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
 
     @Override
     public void onNewTextSelected() {
+        if (org.telegram.messenger.EditorBuild.plainPaint()) {
+            if (!keyboardVisible && !emojiViewVisible) {
+                createText(true);
+            }
+            return;
+        }
         if (keyboardVisible || emojiViewVisible) {
             onEmojiButtonClick();
         } else {
@@ -3401,6 +3417,9 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
 
     @Override
     public void onEmojiButtonClick() {
+        if (org.telegram.messenger.EditorBuild.plainPaint()) {
+            return;
+        }
         boolean emojiViewWasVisible = emojiViewVisible;
         if (emojiViewWasVisible && currentEntityView instanceof TextPaintView) {
             bottomPanelIgnoreOnce = true;
@@ -3667,7 +3686,9 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
 
     public void updatePlusEmojiKeyboardButton() {
         if (textOptionsView != null) {
-            if (keyboardVisible) {
+            if (org.telegram.messenger.EditorBuild.plainPaint()) {
+                textOptionsView.animatePlusToIcon(R.drawable.msg_add);
+            } else if (keyboardVisible) {
                 textOptionsView.animatePlusToIcon(R.drawable.input_smile);
             } else if (emojiViewVisible) {
                 textOptionsView.animatePlusToIcon(R.drawable.input_keyboard);
